@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisBlock — Panel Avanzado</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="AegisBlock" class="brand-logo">
+        <div>
+          <div class="brand-title">AegisBlock <span class="pill">PRO</span></div>
+          <div class="brand-sub">Panel de control v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="overview">Resumen y estadísticas</button>
+        <button class="nav-item" data-tab="lists">Listas de filtros</button>
+        <button class="nav-item" data-tab="rules">Reglas personalizadas</button>
+        <button class="nav-item" data-tab="whitelist">Lista blanca</button>
+        <button class="nav-item" data-tab="inspector">Inspector en vivo</button>
+        <button class="nav-item" data-tab="settings">Ajustes y respaldo</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="shield-pill" id="globalStatusPill">
+          <span class="dot"></span>
+          <span id="globalStatusText">Escudo activo</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- OVERVIEW -->
+      <section class="panel active" id="tab-overview">
+        <div class="page-head">
+          <div>
+            <h1>Resumen de protección</h1>
+            <p class="subtitle">Actividad local 100% privada — ningún dato sale de tu navegador.</p>
+          </div>
+          <button class="btn ghost" id="resetStatsBtn">Reiniciar estadísticas</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total bloqueados</span>
+            <strong class="kpi-val cyan" id="kpiTotal">0</strong>
+            <span class="kpi-meta" id="kpiBreakdown">0 red · 0 cosméticos · 0 video</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Datos ahorrados (est.)</span>
+            <strong class="kpi-val emerald" id="kpiData">0 MB</strong>
+            <span class="kpi-meta">Basado en ~48 KB/recurso bloqueado</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tiempo ahorrado (est.)</span>
+            <strong class="kpi-val violet" id="kpiTime">0 s</strong>
+            <span class="kpi-meta">~120 ms menos por petición eliminada</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Capacidad de reglas dinámicas</span>
+            <strong class="kpi-val" id="kpiRules">0</strong>
+            <span class="kpi-meta" id="kpiRulesMeta">Motor MV3 nativo</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Bloqueos en los últimos 14 días</h2>
+          </div>
+          <svg id="barChart" viewBox="0 0 760 220" class="bar-chart"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Top dominios bloqueados</h2>
+          </div>
+          <div id="topDomainsList" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- FILTER LISTS -->
+      <section class="panel" id="tab-lists">
+        <div class="page-head">
+          <div>
+            <h1>Listas de filtros</h1>
+            <p class="subtitle">Activa módulos nativos o importa listas externas compatibles con EasyList, AdGuard y hosts.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Módulos integrados (Static Rulesets MV3 agrupados)</h2>
+            <span class="tag-info" id="staticQuotaTag">4.354 reglas → 103.391 entradas</span>
+          </div>
+          <div id="builtinRulesets" class="ruleset-grid"></div>
+        </div>
+
+        <div class="card" id="compileReportCard" hidden>
+          <div class="card-head">
+            <h2>Informe de última compilación</h2>
+          </div>
+          <div id="compileReportBody" class="hint"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Listas públicas recomendadas (opcionales)</h2>
+          </div>
+          <div class="list-stack" id="recommendedLists"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Importar o suscribirse a una lista</h2>
+          </div>
+          <div class="form-grid">
+            <input type="text" id="listNameInput" class="input" placeholder="Nombre de la lista (ej. Mi lista extra)">
+            <input type="url" id="listUrlInput" class="input" placeholder="URL remota opcional (https://.../easylist.txt)">
+          </div>
+          <textarea id="listRawInput" class="textarea" rows="5" placeholder="O pega aquí reglas directamente:&#10;||anuncios.ejemplo.com^&#10;0.0.0.0 tracker.ejemplo.net&#10;ejemplo.com##.banner-molesto&#10;@@||cdn-seguro.ejemplo.com^"></textarea>
+          <div class="form-actions">
+            <button class="btn primary" id="importListBtn">Compilar e importar lista</button>
+            <span class="hint" id="importListMsg"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Listas importadas</h2>
+          </div>
+          <div id="importedListsContainer" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- CUSTOM RULES -->
+      <section class="panel" id="tab-rules">
+        <div class="page-head">
+          <div>
+            <h1>Reglas personalizadas y selectores</h1>
+            <p class="subtitle">Añade filtros de red (<code>||dominio.com^</code>, <code>@@||dominio.com^</code>) o reglas cosméticas (<code>dominio.com##.clase</code>).</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Añadir regla de red o cosmética</h2>
+          </div>
+          <div class="inline-form">
+            <input type="text" id="customRuleInput" class="input" placeholder="Ej: ||ads.sitio.com^  o  @@||api.sitio.com^  o  sitio.com##.popup">
+            <button class="btn primary" id="addCustomRuleBtn">Añadir regla</button>
+          </div>
+          <div id="customRuleMsg" class="hint mt-sm"></div>
+          <div id="customRulesList" class="list-stack mt-md"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Elementos ocultos (Selector visual)</h2>
+            <button class="btn ghost mini" id="checkHealthBtn">Comprobar salud</button>
+          </div>
+          <div class="inline-form">
+            <input type="text" id="cosmeticDomainInput" class="input small" placeholder="Dominio (o * para todos)">
+            <input type="text" id="cosmeticSelectorInput" class="input" placeholder="Selector CSS (ej. .banner-promo)">
+            <button class="btn primary" id="addCosmeticBtn">Guardar</button>
+          </div>
+          <div id="cosmeticRulesList" class="list-stack mt-md"></div>
+        </div>
+      </section>
+
+      <!-- WHITELIST -->
+      <section class="panel" id="tab-whitelist">
+        <div class="page-head">
+          <div>
+            <h1>Lista blanca (Excepciones)</h1>
+            <p class="subtitle">AegisBlock no bloqueará peticiones ni ocultará elementos en estos dominios.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="inline-form">
+            <input type="text" id="whitelistInput" class="input" placeholder="Ej: mi-banco.com">
+            <button class="btn primary" id="addWhitelistBtn">Añadir excepción</button>
+          </div>
+          <div id="whitelistMsg" class="hint mt-sm"></div>
+          <div id="whitelistContainer" class="list-stack mt-md"></div>
+        </div>
+      </section>
+
+      <!-- LIVE INSPECTOR -->
+      <section class="panel" id="tab-inspector">
+        <div class="page-head">
+          <div>
+            <h1>Inspector en vivo</h1>
+            <p class="subtitle">Últimas peticiones bloqueadas, redirigidas (limpieza de URL) y anuncios de video saltados.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn ghost" id="refreshInspectorBtn">Actualizar</button>
+            <button class="btn danger-ghost" id="clearInspectorBtn">Limpiar registro</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Dominio bloqueado</th>
+                  <th>Página</th>
+                  <th>Tipo</th>
+                  <th>Módulo</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="inspectorBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS & BACKUP -->
+      <section class="panel" id="tab-settings">
+        <div class="page-head">
+          <div>
+            <h1>Ajustes y respaldo</h1>
+            <p class="subtitle">Personaliza el comportamiento avanzado o exporta/importa tu configuración en JSON.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Funciones avanzadas</h2>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <div>
+                <strong>Filtrado cosmético</strong>
+                <span>Oculta contenedores de anuncios y aplica selectores personalizados.</span>
+              </div>
+              <input type="checkbox" data-feature="cosmeticFiltering">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Colapsar espacios vacíos</strong>
+                <span>Detecta dinámicamente huecos de anuncios y los elimina del diseño.</span>
+              </div>
+              <input type="checkbox" data-feature="collapseEmptySlots">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Asistente de anuncios de video (YouTube)</strong>
+                <span>Poda adPlacements/playerAds/adSlots en MAIN world y hace clic en "Saltar" como fallback seguro.</span>
+              </div>
+              <input type="checkbox" data-feature="youtubeHelper">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Twitch (opt-in experimental — desactivado por defecto)</strong>
+                <span>Detecta stitched-ad / twitch-stitched en Worker, neutraliza FetchAds en VOD y silencia/cubre pausas en directo sin cortar el stream ni provocar #2000/#3000/#4000. Aviso: los ToS de Twitch prohíben interferir con anuncios con sesión iniciada.</span>
+              </div>
+              <input type="checkbox" data-feature="twitchHelper">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Bloqueador de popunders y ventanas emergentes</strong>
+                <span>Intercepta window.open sin enlace válido, overlays transparentes y cierra automáticamente ventanas popunder de redes de anuncios.</span>
+              </div>
+              <input type="checkbox" data-feature="popunderBlocker">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Escudo anti-detección (anti-anti-adblock)</strong>
+                <span>Emula stubs locales (AdSense/GPT/ad_status) y neutraliza detectores genéricos como BlockAdBlock/canRunAds.</span>
+              </div>
+              <input type="checkbox" data-feature="antiAdblock">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Modo sensible automático</strong>
+                <span>Desactiva scriptlets y filtrado cosmético en banca, pagos (Stripe/PayPal/Redsys), OAuth, Cl@ve y CAPTCHAs.</span>
+              </div>
+              <input type="checkbox" data-feature="sensitiveMode">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Mostrar contador en el icono</strong>
+                <span>Muestra la cantidad de elementos bloqueados en la pestaña actual.</span>
+              </div>
+              <input type="checkbox" data-feature="showBadge">
+              <span class="switch"></span>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Actualización automática de listas</strong>
+                <span>Actualiza listas remotas suscritas una vez al día.</span>
+              </div>
+              <input type="checkbox" data-feature="autoRefreshLists">
+              <span class="switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Respaldo y restauración</h2>
+          </div>
+          <div class="btn-group wrap">
+            <button class="btn primary" id="exportBtn">Exportar configuración (.json)</button>
+            <label class="btn ghost file-btn">
+              Importar configuración (.json)
+              <input type="file" id="importFileInput" accept="application/json" hidden>
+            </label>
+            <button class="btn danger-ghost" id="factoryResetBtn">Restablecer de fábrica</button>
+          </div>
+          <div id="settingsMsg" class="hint mt-sm"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="options.js"></script>
+</body>
+</html>

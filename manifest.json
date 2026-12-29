@@ -1,0 +1,123 @@
+{
+  "manifest_version": 3,
+  "name": "AegisBlock — Bloqueador Avanzado",
+  "short_name": "AegisBlock",
+  "version": "2.0.0",
+  "description": "Bloqueador de anuncios, rastreadores, malware y parámetros de seguimiento con filtrado cosmético sin CLS, pruner de YouTube, modo sensible y selector visual.",
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "alarms",
+    "clipboardWrite",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "AegisBlock — Bloqueador Avanzado",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content/cosmetic.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "stubs/noop.js",
+        "stubs/adsbygoogle.js",
+        "stubs/gpt.js",
+        "stubs/ad_status.js"
+      ],
+      "matches": ["http://*/*", "https://*/*"],
+      "use_dynamic_url": true
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads_ruleset",
+        "enabled": true,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "trackers_ruleset",
+        "enabled": true,
+        "path": "rules/trackers.json"
+      },
+      {
+        "id": "malware_ruleset",
+        "enabled": true,
+        "path": "rules/malware.json"
+      },
+      {
+        "id": "annoyances_ruleset",
+        "enabled": false,
+        "path": "rules/annoyances.json"
+      },
+      {
+        "id": "social_ruleset",
+        "enabled": false,
+        "path": "rules/social.json"
+      },
+      {
+        "id": "url_cleaner_ruleset",
+        "enabled": true,
+        "path": "rules/url_cleaner.json"
+      },
+      {
+        "id": "compiled_easylist_ruleset",
+        "enabled": true,
+        "path": "rules/compiled_easylist.json"
+      },
+      {
+        "id": "compiled_es_ruleset",
+        "enabled": true,
+        "path": "rules/compiled_es.json"
+      },
+      {
+        "id": "compiled_privacy_ruleset",
+        "enabled": true,
+        "path": "rules/compiled_privacy.json"
+      },
+      {
+        "id": "compiled_nocoin_ruleset",
+        "enabled": true,
+        "path": "rules/compiled_nocoin.json"
+      }
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

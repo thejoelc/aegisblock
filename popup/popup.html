@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisBlock</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="AegisBlock" class="brand-icon">
+        <div>
+          <div class="brand-name">AegisBlock <span class="badge-ver">PRO</span></div>
+          <div class="brand-status" id="statusLabel">Protección activa</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="openDashboardBtn" title="Abrir panel avanzado">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sensitive-banner" id="sensitiveBanner" hidden>
+      Modo sensible activo · Sin scriptlets ni limpieza agresiva (banca/pagos/login).
+    </div>
+
+    <section class="hero-card">
+      <button class="power-btn active" id="powerBtn" title="Activar o desactivar AegisBlock">
+        <span class="power-ring"></span>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          <line x1="12" y1="2" x2="12" y2="12"></line>
+        </svg>
+      </button>
+
+      <div class="site-info">
+        <div class="site-domain" id="siteDomain">Cargando...</div>
+        <div class="site-sub" id="siteSub">Analizando pestaña actual</div>
+        <div class="site-btns">
+          <button class="whitelist-btn" id="whitelistBtn" disabled>Pausar sitio</button>
+          <button class="temp-btn" id="tempPauseBtn" disabled title="Pausa temporal en esta pestaña (regla de sesión)">5 min</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="clean-url-bar" id="cleanUrlBar" hidden>
+      <div class="clean-url-meta">
+        <strong id="cleanUrlTitle">Enlace con rastreadores</strong>
+        <span id="cleanUrlParams"></span>
+      </div>
+      <button class="mini-pill-btn" id="copyCleanBtn">Copiar limpio</button>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value cyan" id="tabBlockedVal">0</div>
+        <div class="stat-label">En esta pestaña</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalBlockedVal">0</div>
+        <div class="stat-label">Total bloqueado</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value emerald" id="savedVal">0 MB</div>
+        <div class="stat-label">Datos ahorrados</div>
+      </div>
+    </section>
+
+    <section class="spark-card">
+      <div class="spark-head">
+        <span>Actividad (7 días)</span>
+        <span class="spark-time" id="timeSavedVal">0 s ahorrados</span>
+      </div>
+      <svg id="sparkChart" viewBox="0 0 320 46" class="spark-svg" preserveAspectRatio="none"></svg>
+    </section>
+
+    <button class="trouble-toggle" id="troubleToggleBtn" disabled>
+      <span>¿Esta web no funciona? Diagnóstico por capas</span>
+      <span id="troubleArrow">▾</span>
+    </button>
+
+    <section class="trouble-drawer" id="troubleDrawer" hidden>
+      <label class="toggle-row small-row">
+        <span>1. Desactivar cosmético aquí</span>
+        <input type="checkbox" id="ovDisableCosmetic">
+        <span class="switch"></span>
+      </label>
+      <label class="toggle-row small-row">
+        <span>2. Desactivar scriptlets aquí</span>
+        <input type="checkbox" id="ovDisableScripts">
+        <span class="switch"></span>
+      </label>
+      <button class="drawer-action" id="ovReloadBtn">Recargar pestaña para probar</button>
+    </section>
+
+    <section class="modules">
+      <div class="modules-title">Módulos de escudo</div>
+      <div class="toggle-list" id="modulesList">
+        <label class="toggle-row">
+          <span>Anuncios y popunders</span>
+          <input type="checkbox" data-ruleset="ads_ruleset">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Rastreadores y analítica</span>
+          <input type="checkbox" data-ruleset="trackers_ruleset">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Malware y cryptominers</span>
+          <input type="checkbox" data-ruleset="malware_ruleset">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Cookies y molestias <em class="opt-tag">opc.</em></span>
+          <input type="checkbox" data-ruleset="annoyances_ruleset">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Rastreadores sociales <em class="opt-tag">opc.</em></span>
+          <input type="checkbox" data-ruleset="social_ruleset">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Limpiador de URLs (GET seguro)</span>
+          <input type="checkbox" data-ruleset="url_cleaner_ruleset">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Asistente de video (YouTube)</span>
+          <input type="checkbox" data-feature="youtubeHelper">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row" title="Opt-in: silencia y cubre anuncios en directo sin cortar el stream, y neutraliza FetchAds en VOD. Puede infringir los ToS de Twitch con sesión iniciada.">
+          <span>Twitch (opt-in) <em class="opt-tag">exp.</em></span>
+          <input type="checkbox" data-feature="twitchHelper">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Bloqueador de popunders y ventanas</span>
+          <input type="checkbox" data-feature="popunderBlocker">
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-row">
+          <span>Escudo anti-detección <em class="opt-tag">beta</em></span>
+          <input type="checkbox" data-feature="antiAdblock">
+          <span class="switch"></span>
+        </label>
+      </div>
+    </section>
+
+    <footer class="actions-bar">
+      <button class="action-btn secondary" id="pickerBtn">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path>
+          <path d="M13 13l6 6"></path>
+        </svg>
+        Selector visual
+      </button>
+      <button class="action-btn primary" id="inspectorBtn">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        Panel avanzado
+      </button>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
