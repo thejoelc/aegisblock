@@ -21,7 +21,7 @@ Bloqueador de anuncios, rastreadores, popunders y parámetros de seguimiento par
 - **Protección contra popunders y clickjacking**: intercepta `window.open`, `<a target="_blank">.click()`, `dispatchEvent` sintético y `<form target="_blank">` (preservando `<form target="namedIframe">` para 3-D Secure y `about:blank` tras clic real para OAuth), además de seguimiento multi-salto en `chrome.storage.session`.
 - **Asistentes de vídeo aislados**:
   - **YouTube**: pruner en `MAIN` + `document_start` (`ytInitialPlayerResponse`, `fetch`, `XHR`) con *kill-switch*, sin tocar `googlevideo.com` ni `currentTime`, más fallback seguro de clic en "Saltar".
-  - **Twitch** (*opt-in, desactivado por defecto*): escucha `stitched-ad` / `twitch-stitched` en `Worker`, neutraliza `FetchAds` en VOD y silencia/cubre pausas en directo restaurando volumen ante error, cambio de canal o timeout.
+  - **Twitch** (*opt-in, desactivado por defecto*): escucha `stitched-ad` / `twitch-stitched` en `Worker`, neutraliza `FetchAds` en VOD y silencia/cubre pausas en directo restaurando volumen ante error, cambio de canal o timeout. Los scripts globales en `MAIN` (`anti-adblock.js`, `popunder-guard.js`) excluyen automáticamente `twitch.tv` para evitar conflictos con userscripts dedicados como **`vaft`**.
 - **Escudo anti-detección**: stubs locales (`adsbygoogle.js`, `gpt.js`, `ad_status.js`) con `use_dynamic_url: true`, flags genéricos mínimos en `MAIN` y cierre seguro de modales en `ISOLATED` (excluye paywalls/login y reinicia su límite al cambiar de ruta SPA).
 - **Modo sensible automático**: desactiva scriptlets, filtrado cosmético y bloqueos de red sobre OAuth (Google, Microsoft, Apple), pagos (PayPal, Stripe, Redsys, Bizum, 3-D Secure), CAPTCHAs, banca española principal, Cl@ve/AEAT/sedes electrónicas y DRM. Comprueba también `location.ancestorOrigins` en iframes anidados.
 - **Selector visual en Shadow DOM cerrado**: vista previa, conteo de nodos afectados, indicador de robustez (`Alta` / `Media` / `Baja`), deshacer (`↓`) y navegación hacia el padre (`↑`).
@@ -102,6 +102,25 @@ Los redirects locales (`20`) superan a los bloqueos (`10`), pero **ceden siempre
 5. Fija **AegisBlock** en la barra de herramientas.
 
 *(Opcional: tras cualquier cambio en reglas o scripts, pulsa **↻ Recargar** en la tarjeta de la extensión.)*
+
+---
+
+## Uso recomendado en Twitch (AegisBlock + `vaft` en Tampermonkey)
+
+Como Twitch cambia sus anuncios con mucha frecuencia, un userscript dedicado se actualiza mucho más rápido que una extensión MV3. AegisBlock está preparado para convivir sin conflictos con **`vaft`** ([TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions)):
+
+1. Deja **Twitch (opt-in)** en **OFF** dentro del popup de AegisBlock.
+2. AegisBlock excluye automáticamente `twitch.tv` de sus scripts globales en `MAIN` (`anti-adblock.js` y `popunder-guard.js`) y **no** bloquea `gql.twitch.tv`, `usher.ttvnw.net`, `ttvnw.net` ni playlists `.m3u8`.
+3. Instala `vaft.user.js` desde el [repositorio oficial de TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions) en **Tampermonkey** (se recomienda el userscript frente a la versión de scriptlet de uBO, y no usar ambos a la vez).
+4. *(Opcional — priorizar calidad alta frente a salto rápido a 360p):* abre `F12 → Console` en una pestaña de `twitch.tv`, ejecuta y recarga:
+   ```js
+   localStorage.setItem('twitchAdSolutions_fastAutoplayFirstTry', 'false');
+   ```
+   Si algún corte se queda en 360p o congelado al terminar, añade también:
+   ```js
+   localStorage.setItem('twitchAdSolutions_earlyReleaseSkipReload', 'false');
+   ```
+5. Evita ejecutar varios bloqueadores de Twitch simultáneamente (ej. `TTV-AB` o `Purple AdBlock` junto a `vaft`), y ten en cuenta que extensiones como `7TV` pueden provocar pantalla negra o buffering en algunos cortes.
 
 ---
 
