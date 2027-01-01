@@ -334,8 +334,8 @@ async function syncRegisteredContentScripts(state) {
     });
   }
 
-  // Shared exclusion list for MAIN-world scripts (whitelist + disableScripts + sensitiveMode)
-  const mainScriptDoms = [...state.whitelist];
+  // Shared exclusion list for MAIN-world scripts (whitelist + disableScripts + sensitiveMode + twitch.tv when using external userscripts)
+  const mainScriptDoms = [...state.whitelist, "twitch.tv"];
   for (const [d, ov] of Object.entries(state.siteOverrides)) {
     if (ov?.disableScripts) mainScriptDoms.push(d);
   }
